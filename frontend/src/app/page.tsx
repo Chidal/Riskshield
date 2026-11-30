@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Check, ChevronDown, CircleHelp, Download, FileUp, LayoutDashboard, LockKeyhole, Menu, Plus, RotateCcw, Shield, ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, Wallet, X } from 'lucide-react';
 import { alertsFor, chainExposure, concentrationScore, defaultShocks, type Chain, type Holding, money, parseHoldingsCsv, pct, planCappedAllocation, rowsOf, type Shock, simulate, simulateAllocation, starterHoldings, SUPPORTED_CHAINS, toCsv, totalOf, validateHoldings } from '@/lib/risk';
 import { encryptBackup, decryptBackup } from '@/lib/vault';
+import ClientDate from "@/components/client-date";
+import { ClientYear } from "@/components/client-date";
 
 type Tab = 'overview'|'portfolio'|'networks'|'alerts'|'simulator'|'allocation'|'protection'|'privacy'|'vault'|'settings';
 const nav: {id:Tab;name:string;icon:typeof Shield}[] = [
@@ -78,7 +80,7 @@ export default function Home(){
    <div className="side-bottom"><div className="avatar">VS</div><div><strong>Local workspace</strong><span>Midnight edition · v0.3</span></div><ChevronDown size={16}/></div>
   </aside>
   <main className="main">
-   <header className="topbar"><div className="top-left"><button className="menu-btn" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={22}/></button><span className="breadcrumb">Workspace</span><span className="slash">/</span><strong>{nav.find(n=>n.id===tab)?.name}</strong></div><div className="top-right"><span className="desktop-mode">{appStatus}</span><span className="top-date">{new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span><div className="small-avatar">VS</div></div></header>
+   <header className="topbar"><div className="top-left"><button className="menu-btn" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={22}/></button><span className="breadcrumb">Workspace</span><span className="slash">/</span><strong>{nav.find(n=>n.id===tab)?.name}</strong></div><div className="top-right"><span className="desktop-mode">{appStatus}</span><ClientDate /><div className="small-avatar">VS</div></div></header>
    <div className="content">
    {error&&<div className="toast error" role="alert"><AlertTriangle size={16}/>{error}<button onClick={()=>setError('')} aria-label="Dismiss"><X size={16}/></button></div>}
    {success&&<div className="toast success" role="status"><Check size={16}/>{success}<button onClick={()=>setSuccess('')} aria-label="Dismiss"><X size={16}/></button></div>}
@@ -124,7 +126,7 @@ export default function Home(){
     </div>
    </>}
    {tab==='settings'&&<><div className="page-head"><HeaderTitle tag="APP SETTINGS" title="Preferences & integrations" description="See exactly what works in the current frontend release."/></div><div className="settings-grid"><section className="panel"><h2>Storage & privacy</h2><p>Portfolio data is stored in this browser using unencrypted localStorage, not on Midnight. You can make a separate encrypted portable backup in the Encrypted backup tab. Cloud sync, wallet access, and zero-knowledge proofs are not enabled. Do not enter secrets or seed phrases.</p><button className="btn ghost" onClick={()=>go('vault')}>Encrypted backup <ArrowRight size={16}/></button><button className="btn danger-outline" onClick={clear}><Trash2 size={16}/> Erase local portfolio</button></section><section className="panel"><h2>Integration status</h2><div className="integration-row"><span>Manual portfolio analytics</span><span className="status-ready">Available</span></div><div className="integration-row"><span>Scenario & allocation planner</span><span className="status-ready">Available</span></div><div className="integration-row"><span>Network exposure & protection planner</span><span className="status-ready">Available</span></div><div className="integration-row"><span>Encrypted portable backup & restore</span><span className="status-ready">Available</span></div>{['Cloud synchronization','Midnight Compact contract verification','Midnight wallet connection','Zero-knowledge proof generation','OpenAI explanations','Live market data','Background alerts'].map(x=><div className="integration-row" key={x}><span>{x}</span><span className="status-pending">Not connected</span></div>)}</section></div></>}
-   <footer className="footer"><span>© {new Date().getFullYear()} VeilShield · Midnight privacy workspace v0.3</span><span>Financial decision support only · Not investment advice</span></footer>
+   <footer className="footer"><span>© <ClientYear /> VeilShield · Midnight privacy workspace v0.3</span><span>Financial decision support only · Not investment advice</span></footer>
    </div>
   </main>
  </div>;
