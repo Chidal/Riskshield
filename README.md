@@ -1,229 +1,103 @@
-# RiskShield AI
+# VeilShield — Private Portfolio Intelligence
 
-**AI-powered crypto portfolio risk intelligence and protection assistant**
+**Private portfolio intelligence. Verifiable protection.**
 
-> **Protect your portfolio before the market moves against you.**
+VeilShield is a privacy-first portfolio analysis dashboard developed for the **Midnight ecosystem**. It preserves the original RiskShield/VeilShield dark-green dashboard while offering functional *local* risk analysis and portable encrypted portfolio backups.
 
-RiskShield AI is a portfolio analytics and decision-support application being developed for the **SoSoValue WaveHack Buildathon**. It is designed to help crypto investors understand portfolio concentration, volatility, correlated holdings, potential drawdowns, and market conditions through transparent calculations and evidence-backed AI explanations.
+> **Status:** Functional local dashboard features. **Midnight proof generation, contract compilation, wallet connectivity, and cross-chain verification are not completed or claimed.**
 
-RiskShield AI is **not** a trading bot, custodian, or guarantee against losses. The initial release focuses on research, risk monitoring, simulations, and user-controlled allocation planning.
+## What is implemented
 
-## Project status
+| Capability | Status | Notes |
+|---|---|---|
+| Portfolio entry and CSV import/export | ✅ Implemented | Manual USD prices, no live quotes; accepts optional `chain` column |
+| Network exposure breakdown | ✅ Implemented | Groups user-labeled holdings by network; values are not chain-verified |
+| Concentration score & risk alerts | ✅ Implemented | Deterministic HHI + position/network concentration rules |
+| Stress simulator | ✅ Implemented | User-selected hypothetical price shocks |
+| Allocation planner | ✅ Implemented | Compare current vs. user-selected weights |
+| Protection planner | ✅ Implemented | Cap maximum holding weight and compare stress results; no orders |
+| Encrypted portable backup / restore | ✅ Implemented | Web Crypto AES-256-GCM, PBKDF2-SHA256 (310k iterations); manually copy a backup file between devices |
+| Selective disclosure JSON | ✅ Implemented | Self-reported local threshold result; **not** a zero-knowledge proof |
+| Midnight Compact contract source | ⚠ Starter only | Uncompiled candidate, not deployed or integrated |
+| Private on-chain proofs | ❌ Not yet | Requires real Compact compilation, proving, wallet and trusted-data binding |
+| Automated hedging / cloud sync / live prices | ❌ Not yet | No funds are moved, no remote service is connected |
 
-**In development — frontend setup phase.** The product description, planned features, and architecture below represent the target MVP; they should not be interpreted as completed or live functionality. The project is being initialized directly inside the `frontend/` folder of the repository. Backend services and third-party integrations will be added and verified incrementally.
+## Design
 
-## MVP goals
+The existing dark financial dashboard and green accents remain in place. Added features use the same navigation, cards and responsive layout. The updated green shield/crescent/financial-bars logo is included in `frontend/public/veilshield-mark.svg`, `frontend/public/veilshield-brand.webp`, and `frontend/src/app/icon.svg`.
 
-1. **Portfolio overview:** Import holdings using manual entry or CSV; display asset weights, total value, and concentration.
-2. **Transparent risk scoring:** Compute and explain portfolio metrics using explicit, documented assumptions.
-3. **Risk alerts:** Identify high concentration, volatility, correlated exposure, and material changes in market conditions.
-4. **Stress testing:** Simulate hypothetical BTC, ETH, and broad-market shocks; show estimated portfolio effects.
-5. **AI-generated explanations:** Summarize calculated results, describe risk drivers, and distinguish facts from assumptions.
-6. **Allocation comparison:** Compare current versus proposed portfolio weights, with estimated risk changes and simulated trade previews.
-
-### Future enhancements
-
-- Read-only wallet-based portfolio discovery.
-- Scheduled risk checks and configurable notifications.
-- SoDEX data and transaction previews, subject to available API permissions.
-- Explicitly approved trading transactions only if separately implemented, supported, and tested.
-
-## Technology stack
-
-| Layer | Technology | Role |
-| --- | --- | --- |
-| Web application | Next.js, React, TypeScript | Dashboard and user flows |
-| Interface | Tailwind CSS, shadcn/ui, Lucide | Responsive UI components |
-| Client data | TanStack Query, Axios, Zustand | API requests, caching, local state |
-| Charts | Recharts, Lightweight Charts, D3 | Allocation, performance, market visualizations |
-| Forms | React Hook Form, Zod | Validated portfolio and simulation inputs |
-| API (planned) | Python, FastAPI, Pydantic | Risk calculations and authenticated endpoints |
-| Analytics (planned) | NumPy, Pandas, SciPy | Volatility, correlations, scenarios |
-| AI (planned) | OpenAI API | Evidence-grounded explanatory reports |
-| Market data (planned) | SoSoValue API | Market intelligence, subject to API access |
-| Data storage (planned) | Supabase / PostgreSQL | Portfolios, alerts, snapshots |
-| Wallet (optional) | wagmi, viem | Read-only wallet access and optional signing |
-| Tests | Vitest, Testing Library; Pytest (planned) | UI and risk-engine verification |
-| Deployment (planned) | Vercel (web), Railway (API) | Hosted demonstration |
-
-**Design principle:** Financial metrics and risk scores come from deterministic, testable analytics. The language model explains calculations and should not invent numbers or assert certain future outcomes.
-
-## Repository structure
-
-The intended repository layout is:
+## Project structure
 
 ```text
-riskshield/
-├── frontend/                 # Next.js application (created first)
+riskshield/                    # Existing folder name retained
+├── frontend/                 # Existing Next.js application
 │   ├── public/
-│   ├── src/
-│   │   ├── app/              # App Router pages and layouts
-│   │   ├── components/       # Reusable UI and charts (planned)
-│   │   ├── features/         # Portfolio, risk, simulation, wallet (planned)
-│   │   ├── hooks/            # Shared React hooks (planned)
-│   │   ├── lib/              # Utilities and configuration (planned)
-│   │   ├── services/         # API clients (planned)
-│   │   ├── stores/           # State management (planned)
-│   │   └── types/            # TypeScript types (planned)
-│   ├── package.json
-│   └── .env.local            # Local secrets; do not commit
-├── backend/                  # FastAPI service (planned)
-├── docs/                     # Architecture, methodology, updates (planned)
+│   │   ├── veilshield-mark.svg
+│   │   └── veilshield-brand.webp
+│   ├── src/app/
+│   │   ├── page.tsx
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   └── icon.svg
+│   ├── src/lib/
+│   │   ├── risk.ts
+│   │   └── vault.ts
+│   ├── tests/risk.test.mjs
+│   └── package.json         # Keep your existing file; not overwritten by ZIP
+├── contracts/veilshield.compact
+├── docs/PRIVACY_MODEL.md
+├── docs/IMPLEMENTATION_NOTES.md
+├── INSTALL.md
 └── README.md
 ```
 
-Folders marked *planned* may not exist yet.
+## Install into an existing app
 
-## Getting started
-
-### Prerequisites
-
-- Node.js **20.19+** or a supported Node.js 22/24 release for the selected Next.js/tooling versions; verify actual package requirements.
-- npm
-- Git
-- Python 3.11+ **later**, when setting up the FastAPI backend.
-
-The development environment used so far has Node.js **v22.17.0** and npm **10.5.2**. If a newly installed package requires a newer Node release, upgrade Node before changing dependencies.
-
-### 1. Clone the repository
+1. Back up or commit your current `riskshield` folder.
+2. Extract the migration ZIP.
+3. Copy its **contents** into your existing `riskshield/` root, merging `frontend/`, `contracts/` and `docs/` directories. **Do not create a second nested `frontend` folder.**
+4. From your existing Windows Git Bash terminal, run:
 
 ```bash
-git clone <YOUR_REPOSITORY_URL> riskshield
-cd riskshield
-```
-
-Replace the placeholder with the actual repository URL. If you already have the repository locally, skip cloning.
-
-### 2. Install and run the frontend
-
-```bash
-cd frontend
-npm install
+cd ~/desktop/oando/soso/chd/riskshield/frontend
+npm pkg set name=veilshield-frontend
+npm pkg set "scripts.dev=next dev --webpack"
+npm install lucide-react --cache "$HOME/.npm-riskshield-cache"
 npm run dev
 ```
 
-Open **http://localhost:3000**.
+Open http://localhost:3000 and test the **Network exposure**, **Protection planner**, and **Encrypted backup** tabs. This repository retains your existing Next/React dependencies and accommodates the previous Windows native SWC problem using Webpack.
 
-> The Next.js app lives **directly inside `frontend/`**. Do not create another `frontend/frontend` or `frontend/my-app` directory.
+## Tests
 
-If `frontend/` has not been initialized yet, run the following from the repository root:
-
-```bash
-npx create-next-app@latest frontend --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
-```
-
-### 3. Environment variables
-
-Create `frontend/.env.local`:
-
-```dotenv
-NEXT_PUBLIC_APP_NAME="RiskShield AI"
-NEXT_PUBLIC_API_URL="http://localhost:8000"
-
-# Configure when Supabase is enabled
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-
-# Configure only if wallet connection is implemented
-NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=
-```
-
-These variables are placeholders until the corresponding integrations are implemented. `NEXT_PUBLIC_*` variables are exposed to the browser; **never put private API keys in them**.
-
-Keep server-side credentials such as `SOSOVALUE_API_KEY`, `OPENAI_API_KEY`, and database service credentials in backend-only environment variables once that service exists. Do not commit `.env.local`, `.env`, access tokens, or private keys.
-
-### 4. Common commands
-
-From `frontend/`:
+From `frontend/`, on Node 22+:
 
 ```bash
-npm run dev      # Development server
-npm run build    # Production build
-npm run start    # Start production server after build
-npm run lint     # Only if defined in package.json
+node --experimental-strip-types --test tests/risk.test.mjs
 ```
 
-Testing can be enabled after the dependencies and configuration are installed:
+There are 12 passing engine tests in the supplied test environment. Additionally, the AES-256-GCM backup/decryption round-trip and wrong-passphrase rejection were exercised in Node Web Crypto. TypeScript/TSX files passed syntax parsing. **A production Next.js build and real Midnight execution were not run against your Windows repository.**
 
-```bash
-npm run test:run
-```
+## Encrypted backup limitations
 
-`test:run` is **not guaranteed to exist** until the script is added to `frontend/package.json`.
+- The exported file **is encrypted** and does not contain readable holdings.
+- A passphrase of at least 12 characters is required; forgotten passphrases cannot be recovered.
+- The browser's existing `localStorage` holdings **remain in plaintext**. Export encryption does not protect local data at rest.
+- You can **manually** copy the encrypted file to another device and restore it there; there is **no automatic sync or cloud storage**.
+- Do not store seed phrases, private keys, banking secrets, or financial data that cannot safely remain in your browser.
 
-### 5. Testing dependency troubleshooting
+## Security & Midnight technical requirements
 
-During initial setup, npm reported `ERESOLVE` peer-dependency issues involving Vite/Vitest, `@types/node`, Babel, and Testing Library. Prefer resolving compatible versions in `package.json` over using `npm install --force` or `--legacy-peer-deps`. Inspect the actual installed dependency graph with:
+The included Compact starter in `contracts/veilshield.compact` is **not a verified compiled contract**. A proper Midnight integration must:
 
-```bash
-node -v
-npm -v
-npm ls vitest vite @types/node @testing-library/jest-dom
-```
+1. Compile an appropriate Compact contract with a supported toolchain and preserve proof of successful compilation.
+2. Implement confidential user/witness state and public threshold/commitment handling.
+3. Bind assessed scores to an independently verifiable calculation or trusted source; a user-selected fake score must not count as portfolio compliance.
+4. Integrate a real Midnight wallet, local prover and testnet transaction flow; write negative privacy tests.
+5. Document what is disclosed on-chain and what remains private.
 
-For a Next.js application, `@vitejs/plugin-react` is not required for the baseline Vitest configuration. Consult your lockfile and package documentation before pinning additional versions.
+See the [Midnight installation documentation](https://docs.midnight.network/getting-started/installation). The Buildathon brief requires a working Compact contract and demonstrable new Midnight functionality; frontend-only features do not fulfill that requirement.
 
-## Risk analytics methodology (proposed)
+## License & disclaimer
 
-The initial risk engine will evaluate:
-
-- **Concentration:** Single-asset exposure and portfolio concentration measures, such as the Herfindahl–Hirschman Index.
-- **Volatility:** Rolling realized volatility of asset and portfolio returns using an explicit sampling window.
-- **Correlation:** Asset return correlations and portfolio covariance, where data coverage permits.
-- **Drawdown:** Historical peak-to-trough declines and scenario-specific modeled losses.
-- **Liquidity:** Available liquidity or market depth indicators, only when the source supplies reliable data.
-
-A configurable weighted composite score may help users compare scenarios, but its component weights must be disclosed, calibrated, and tested. Missing data must be shown as unavailable, not replaced with fabricated estimates. Simulations are hypothetical and are not forecasts.
-
-## Data and AI safeguards
-
-- Prefer verified SoSoValue data where supported; show timestamps and sources.
-- Distinguish historical observations, model assumptions, estimates, and simulated results.
-- Show clear methodology for portfolio metrics and risk scores.
-- Avoid automated execution in the MVP; trade previews are informational only.
-- Require user approval for any future on-chain action.
-- Keep exchange API secrets, private keys, and sensitive data off the client.
-- Never describe an AI-generated recommendation as a guaranteed outcome.
-
-## Buildathon alignment
-
-RiskShield AI is designed around the SoSoValue WaveHack themes of practical user value, working software, thoughtful financial workflows, market-data integration, and clear interface design. Its intended demonstration flow is:
-
-**Import portfolio → calculate exposure → identify risk → run stress scenario → compare allocation options → explain results.**
-
-The team should verify current event dates, submission rules, permitted SoSoValue datasets, and SoDEX eligibility against the official buildathon materials before submission.
-
-### Submission checklist
-
-- [ ] Public GitHub repository with reproducible installation steps
-- [ ] Working hosted application and demo account or example portfolio
-- [ ] Verified SoSoValue API integration
-- [ ] Explainable, tested risk calculations
-- [ ] Demonstrated risk alerts and stress-testing workflow
-- [ ] Public project overview and architecture notes
-- [ ] Progress changelog and key milestones
-- [ ] Short product demo video, if required or recommended
-- [ ] Verification of current program requirements and deadline
-
-## Development milestones
-
-| Phase | Deliverable | Status |
-| --- | --- | --- |
-| 1 | Initialize Next.js frontend and install UI dependencies | In progress |
-| 2 | Portfolio import and analytics dashboard | Planned |
-| 3 | Risk calculation engine and alerts | Planned |
-| 4 | Stress testing and allocation comparisons | Planned |
-| 5 | AI explanations and source attribution | Planned |
-| 6 | Integration tests, deployment, and demo | Planned |
-
-## Contributing
-
-Contributions, bug reports, and suggestions are welcome once the repository's contribution workflow is established. When submitting changes, describe the behavior, tests run, and any changes to financial assumptions or risk methodology.
-
-## License
-
-**Not yet specified.** Add a `LICENSE` file before claiming an open-source license or distributing the project under defined reuse terms.
-
-## Disclaimer
-
-RiskShield AI is an educational and analytical decision-support tool. It does **not** provide personalized investment advice, guarantee returns, or protect against all market losses. Cryptocurrency investments involve significant risk. Users remain responsible for their investment and transaction decisions.
+The Midnight-related files in this package are intended for Apache-2.0 licensing; see `LICENSE`. VeilShield is experimental decision-support software, not regulated investment advice. Scores reflect **concentration**, not full financial risk. The examples are not market quotes.

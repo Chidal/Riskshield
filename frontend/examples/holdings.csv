@@ -1,0 +1,5 @@
+symbol,quantity,price,chain
+BTC,0.42,92000,Bitcoin
+ETH,5.8,3100,Ethereum
+SOL,80,145,Solana
+USDC,12500,1,Ethereum

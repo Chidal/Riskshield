@@ -1,0 +1,25 @@
+// VeilShield: PRIVACY ATTESTATION PROTOTYPE — compile/test before submission.
+// Target: Compact toolchain 0.36.1 / language 0.28.0 / Ledger 9.
+// This prototype checks a privately supplied risk score against a public maximum.
+// It does NOT verify how the score was calculated or that it matches real holdings.
+// A trusted data/commitment binding is essential for production validity.
+pragma language_version 0.28;
+
+import CompactStandardLibrary;
+
+// PUBLIC: policy threshold and commitments to successful attestations.
+export sealed ledger maximumConcentrationScore: Uint<64>;
+export ledger approvedRiskCommitments: Map<Bytes<32>, Uint<64>>;
+
+constructor(maxScore: Uint<64>) {
+  assert(maxScore <= 100, "Score threshold must be 0..100");
+  maximumConcentrationScore = disclose(maxScore);
+}
+
+// PRIVATE: the score and salt are circuit inputs. Only a commitment is stored.
+export circuit attestWithinRiskLimit(score: Uint<64>, salt: Bytes<32>): [] {
+  assert(score <= 100, "Risk score must be 0..100");
+  assert(score <= maximumConcentrationScore, "Risk exceeds configured limit");
+  const commitment = persistentCommit<Uint<64>>(score, salt);
+  approvedRiskCommitments.insert(disclose(commitment), 1);
+}
